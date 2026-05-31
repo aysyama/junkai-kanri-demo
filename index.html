@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>巡回管理 - ウェーブハウス</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3efe6;
+    --card:#fbf9f4;
+    --ink:#21251f;
+    --ink-soft:#5d6258;
+    --line:#d9d3c6;
+    --line-soft:#e6e1d5;
+    --teal:#125e63;
+    --teal-d:#0d484c;
+    --done:#2f7d52;
+    --done-bg:#e4f0e7;
+    --pend:#b9742a;
+    --pend-bg:#f6ecdd;
+    --na:#9a958c;
+    --shadow:0 1px 2px rgba(33,37,31,.06),0 6px 18px rgba(33,37,31,.06);
+    --mono:'DM Mono',ui-monospace,monospace;
+    --body:'Zen Kaku Gothic New',sans-serif;
+    --disp:'Shippori Mincho B1',serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--body);color:var(--ink);
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(rgba(18,94,99,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(18,94,99,.035) 1px,transparent 1px);
+    background-size:26px 26px;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  .wrap{max-width:780px;margin:0 auto;min-height:100%;padding-bottom:40px}
+
+  /* header */
+  header{
+    position:sticky;top:0;z-index:30;
+    background:rgba(243,239,230,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .htop{display:flex;align-items:center;gap:10px;padding:13px 16px 10px}
+  .logo{font-family:var(--disp);font-size:19px;font-weight:700;letter-spacing:.02em;color:var(--teal-d);line-height:1}
+  .logo small{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink-soft);display:block;margin-top:3px;font-weight:400}
+  .htop .spacer{flex:1}
+  .gear{background:none;border:1px solid var(--line);width:38px;height:38px;border-radius:10px;cursor:pointer;color:var(--ink-soft);font-size:17px;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .gear:hover{background:var(--card);color:var(--teal)}
+
+  .monthbar{display:flex;align-items:center;justify-content:center;gap:14px;padding:4px 16px 12px}
+  .monthbar button{background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:16px;color:var(--teal);transition:.15s}
+  .monthbar button:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .monthlbl{font-family:var(--mono);font-size:16px;font-weight:500;min-width:108px;text-align:center;letter-spacing:.02em}
+
+  /* overview */
+  .overview{display:flex;gap:14px;align-items:center;padding:16px;margin:14px 16px 6px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+  .ring{position:relative;width:74px;height:74px;flex-shrink:0}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--mono);font-weight:500}
+  .ring .pct b{font-size:19px;line-height:1}
+  .ring .pct span{font-size:9px;color:var(--ink-soft);letter-spacing:.08em}
+  .ovinfo{flex:1;min-width:0}
+  .ovinfo h2{font-size:14px;font-weight:700;margin-bottom:2px}
+  .ovinfo p{font-size:12px;color:var(--ink-soft);font-family:var(--mono)}
+  .ovstat{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+  .chip{font-size:11px;font-family:var(--mono);padding:3px 9px;border-radius:999px;border:1px solid var(--line)}
+  .chip.d{background:var(--done-bg);color:var(--done);border-color:transparent}
+  .chip.p{background:var(--pend-bg);color:var(--pend);border-color:transparent}
+
+  /* task-level progress */
+  .taskprog{margin:6px 16px 4px;padding:13px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+  .taskprog h3{font-size:11px;letter-spacing:.1em;color:var(--ink-soft);font-family:var(--mono);margin-bottom:11px;text-transform:uppercase}
+  .tprow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .tprow:last-child{margin-bottom:0}
+  .tprow .nm{font-size:12px;width:110px;flex-shrink:0}
+  .tpbar{flex:1;height:7px;background:var(--line-soft);border-radius:6px;overflow:hidden}
+  .tpbar i{display:block;height:100%;background:var(--teal);border-radius:6px;transition:width .4s}
+  .tprow .ct{font-family:var(--mono);font-size:11px;color:var(--ink-soft);width:42px;text-align:right}
+
+  /* controls */
+  .controls{display:flex;gap:9px;padding:14px 16px 8px;align-items:center}
+  .search{flex:1;position:relative}
+  .search input{width:100%;padding:10px 12px 10px 34px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-family:var(--body);font-size:14px;color:var(--ink)}
+  .search input:focus{outline:none;border-color:var(--teal)}
+  .search::before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-soft);font-size:17px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--card)}
+  .seg button{border:none;background:none;padding:10px 13px;font-family:var(--body);font-size:12.5px;cursor:pointer;color:var(--ink-soft);white-space:nowrap}
+  .seg button.on{background:var(--teal);color:#fff}
+
+  /* property list */
+  .plist{padding:6px 16px}
+  .pcard{display:flex;align-items:center;gap:13px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;cursor:pointer;box-shadow:var(--shadow);transition:.15s;position:relative;overflow:hidden}
+  .pcard:hover{border-color:var(--teal);transform:translateY(-1px)}
+  .pcard .edge{position:absolute;left:0;top:0;bottom:0;width:4px}
+  .pmini{position:relative;width:46px;height:46px;flex-shrink:0}
+  .pmini svg{transform:rotate(-90deg)}
+  .pmini b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:500}
+  .pinfo{flex:1;min-width:0}
+  .pinfo h4{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pinfo .meta{font-size:11.5px;color:var(--ink-soft);font-family:var(--mono);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pcount{font-family:var(--mono);font-size:13px;text-align:right;flex-shrink:0}
+  .pcount b{font-size:16px}
+  .pcount.full b{color:var(--done)}
+  .pcount span{display:block;font-size:9px;color:var(--ink-soft);letter-spacing:.08em}
+  .chev{color:var(--na);font-size:18px;flex-shrink:0}
+
+  /* property detail */
+  .detail{padding:0 16px}
+  .back{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--teal);font-family:var(--body);font-size:13px;cursor:pointer;padding:16px 0 8px;font-weight:500}
+  .dhead{padding:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-bottom:6px;position:relative}
+  .dhead h1{font-family:var(--disp);font-size:20px;font-weight:700;line-height:1.3;padding-right:42px}
+  .dhead .addr{font-size:12.5px;color:var(--ink-soft);margin-top:6px;font-family:var(--mono)}
+  .dhead .tags{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+  .dhead .tags span{font-size:11px;font-family:var(--mono);background:var(--paper);border:1px solid var(--line);padding:3px 9px;border-radius:7px;color:var(--ink-soft)}
+  .dconfig{position:absolute;top:14px;right:14px;background:none;border:1px solid var(--line);width:34px;height:34px;border-radius:9px;cursor:pointer;color:var(--ink-soft);font-size:15px}
+  .dconfig:hover{color:var(--teal);background:var(--paper)}
+
+  .allbtn{width:100%;padding:11px;border:1px dashed var(--teal);background:transparent;color:var(--teal);border-radius:12px;font-family:var(--body);font-size:13px;font-weight:500;cursor:pointer;margin:6px 0 12px}
+  .allbtn:hover{background:var(--done-bg);border-style:solid}
+
+  .catgroup{margin-bottom:14px}
+  .catlbl{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-soft);text-transform:uppercase;margin:0 4px 8px;padding-left:2px}
+
+  .tcard{background:var(--card);border:1px solid var(--line);border-radius:13px;margin-bottom:9px;overflow:hidden;box-shadow:var(--shadow)}
+  .trow{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer}
+  .check{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;transition:.15s;background:#fff}
+  .check.done{background:var(--done);border-color:var(--done)}
+  .tmain{flex:1;min-width:0}
+  .tmain .tn{font-size:14.5px;font-weight:500}
+  .tmain .ts{font-size:11px;font-family:var(--mono);color:var(--ink-soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tmain .ts.donec{color:var(--done)}
+  .expand{color:var(--na);font-size:13px;font-family:var(--mono);flex-shrink:0;border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+  .editor{border-top:1px solid var(--line-soft);padding:13px 14px;background:var(--paper);display:none;gap:11px;flex-direction:column}
+  .editor.open{display:flex}
+  .frow{display:flex;gap:10px;flex-wrap:wrap}
+  .field{flex:1;min-width:130px}
+  .field label{display:block;font-size:10.5px;font-family:var(--mono);letter-spacing:.06em;color:var(--ink-soft);margin-bottom:4px;text-transform:uppercase}
+  .field input,.field select,.field textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-family:var(--body);font-size:13.5px;background:#fff;color:var(--ink)}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--teal)}
+  .field textarea{resize:vertical;min-height:42px}
+
+  /* config + settings panels */
+  .cfgrow{display:flex;align-items:center;justify-content:space-between;padding:11px 4px;border-bottom:1px solid var(--line-soft)}
+  .cfgrow:last-child{border:none}
+  .cfgrow .cn{font-size:14px}
+  .switch{position:relative;width:46px;height:26px;flex-shrink:0}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:var(--line);border-radius:999px;cursor:pointer;transition:.2s}
+  .slider:before{content:"";position:absolute;height:20px;width:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+  .switch input:checked + .slider{background:var(--teal)}
+  .switch input:checked + .slider:before{transform:translateX(20px)}
+
+  .stafflist{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+  .stafftag{display:flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px}
+  .stafftag button{border:none;background:none;color:var(--na);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+  .stafftag button:hover{color:#c0392b}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(33,37,31,.4);backdrop-filter:blur(2px);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0}
+  .sheet{background:var(--paper);width:100%;max-width:780px;max-height:88vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:8px 18px 28px;box-shadow:0 -8px 40px rgba(0,0,0,.18)}
+  @media(min-width:560px){.modal{align-items:center;padding:20px}.sheet{border-radius:20px}}
+  .sheet .grab{width:40px;height:4px;background:var(--line);border-radius:99px;margin:8px auto 16px}
+  .sheet h3{font-family:var(--disp);font-size:18px;margin-bottom:4px}
+  .sheet .sub{font-size:12px;color:var(--ink-soft);margin-bottom:16px;font-family:var(--mono)}
+  .btnrow{display:flex;gap:10px;margin-top:18px}
+  .btn{flex:1;padding:12px;border-radius:11px;border:none;font-family:var(--body);font-size:14px;font-weight:500;cursor:pointer}
+  .btn.primary{background:var(--teal);color:#fff}
+  .btn.primary:hover{background:var(--teal-d)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink-soft)}
+  .addstaff{display:flex;gap:8px;margin-bottom:6px}
+  .addstaff input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-family:var(--body);font-size:14px;background:#fff}
+  .addstaff button{padding:0 16px;border:none;background:var(--teal);color:#fff;border-radius:10px;cursor:pointer;font-size:14px}
+  .csvarea{width:100%;height:180px;font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--ink);resize:vertical}
+  .setsec{margin-bottom:22px}
+  .setsec > h4{font-size:11px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;border-bottom:1px solid var(--line-soft);padding-bottom:7px}
+  .note{font-size:11.5px;color:var(--ink-soft);line-height:1.6;background:var(--pend-bg);border-radius:10px;padding:11px 13px;margin-top:8px}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .empty{text-align:center;color:var(--ink-soft);padding:50px 20px;font-size:13.5px}
+  .loading{text-align:center;padding:70px 20px;color:var(--ink-soft);font-family:var(--mono);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="loading">読み込み中…</div></div>
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ---------- master data ---------- */
+const PROPERTIES = [
+  {n:"ＷＥＬＬ’Ｓ２１",a:"岡山市南区新福１丁目19-20",l:"",u:4},
+  {n:"アークヒルズ西古松",a:"岡山市北区西古松１丁目２７番８号",l:"店舗・1K",u:17},
+  {n:"アークヒルズ大元",a:"岡山市北区西古松２丁目１２番１７号",l:"1K",u:16},
+  {n:"石関町一棟ビル",a:"岡山市北区石関町1-10",l:"店舗",u:4},
+  {n:"ウェストコートさぎや",a:"岡山市北区西古松2-11-5、6",l:"2LDK・3LDK",u:2},
+  {n:"ウェーブレジデンス島田本町",a:"岡山市北区島田本町1丁目4-35-2",l:"1K",u:12},
+  {n:"ウェーブレジデンス中仙道A棟",a:"岡山市北区中仙道2丁目19-12",l:"1K",u:12},
+  {n:"ウェーブレジデンス中仙道B棟",a:"岡山市北区中仙道2丁目19-13",l:"1K",u:12},
+  {n:"ウェーブレジデンス今村公園（旧ミラドール今）",a:"岡山市北区今村652-105",l:"1K",u:24},
+  {n:"ウェーブレジデンス西川原",a:"岡山市中区西川原1丁目17番16号",l:"1K",u:12},
+  {n:"エクセルハイム西古松西町",a:"岡山市北区西古松西町3-20",l:"1K",u:8},
+  {n:"オフビル",a:"岡山市北区平和町4-9",l:"2LDK",u:7},
+  {n:"グランヴェール天神",a:"岡山県岡山市北区天神町5-9",l:"1R・2LDK・3LDK",u:19},
+  {n:"グランディオーズ",a:"岡山市北区田中158-116",l:"2SDK",u:1},
+  {n:"コーポレイバン",a:"岡山市北区下中野334-107",l:"1K",u:12},
+  {n:"コーポレイバンⅡ",a:"岡山市北区下中野334-106",l:"1K",u:6},
+  {n:"サニーレジデンス",a:"岡山市北区伊福町3丁目24-26",l:"2LDK",u:3},
+  {n:"シエロ",a:"岡山市北区岡南町2丁目5-5",l:"1LDK",u:4},
+  {n:"ジョイフル辰巳",a:"岡山市北区田中103-101",l:"2DK",u:8},
+  {n:"シャインブライト桑田",a:"岡山市北区桑田町3-21",l:"店舗・1LDK・2DK",u:12},
+  {n:"シャインブライト寿Ⅰ",a:"岡山市北区寿町8-20",l:"1K・2LDK",u:17},
+  {n:"シャインブライト寿Ⅱ",a:"岡山市北区寿町8-21",l:"1K",u:18},
+  {n:"セイントヴィラ医大南",a:"岡山市北区奥田本町11-6",l:"1R",u:42},
+  {n:"ソフィア今",a:"岡山市北区今6丁目6-17",l:"1K・2LDK",u:10},
+  {n:"ニューマリッチかわぐちＡ",a:"岡山市北区辰巳44-104",l:"1LDK・3DK",u:12},
+  {n:"ニューマリッチかわぐちＢ",a:"岡山市北区辰巳44-104",l:"1SR・1LDK・2LDK・3DK",u:12},
+  {n:"パルフィオーレＦ",a:"岡山市南区当新田350-1",l:"2DK・2LDK",u:10},
+  {n:"パルフィオーレＶ",a:"岡山市南区当新田350-23",l:"1K",u:18},
+  {n:"ぴあ下中野",a:"岡山市南区下中野40-7",l:"1LDK",u:3},
+  {n:"メゾンド岡文館",a:"岡山市北区弓之町15-1",l:"1LDK・2LDK・3LDK",u:24},
+  {n:"平井ビル",a:"岡山市北区伊福町4丁目1-1",l:"店舗・1K",u:9},
+  {n:"ブランブルー大元",a:"岡山市北区西古松2丁目11-7",l:"3LDK",u:2},
+  {n:"ベルメゾン西市Ａ",a:"岡山県岡山市南区西市646-7",l:"3DK",u:6},
+  {n:"ベルメゾン西市Ｂ",a:"岡山県岡山市南区西市646-7",l:"3DK",u:6},
+  {n:"ウェーブレジデンス今村公園",a:"岡山市北区今村652-105",l:"1K",u:24},
+  {n:"レインボーハイツ今Ａ",a:"岡山市北区今5丁目6-40-2",l:"1LDK",u:8},
+  {n:"レインボーハイツ今Ｂ",a:"岡山市北区今5丁目6-40",l:"1LDK",u:4},
+  {n:"レジデンス岡町",a:"岡山市北区岡町4-8",l:"1DK",u:9},
+  {n:"フィネス平田公園",a:"岡山市北区平田155番地113",l:"1LDK",u:9},
+  {n:"レディースキャステル",a:"岡山市中区浜一丁目15-16",l:"1K",u:17},
+  {n:"西古松戸建てA",a:"岡山市北区西古松2-11-8",l:"3LDK",u:1},
+  {n:"西古松戸建てB",a:"岡山市北区西古松2-11-14",l:"3LDK",u:1},
+  {n:"ReBaseTOIYACHO",a:"岡山市北区問屋町7-102",l:"店舗・2LDK",u:8},
+].map((p,i)=>({id:"p"+(i+1),...p}));
+
+const TASKS = [
+  {key:"suidou",  n:"水道検針",      cat:"検針",   vac:false},
+  {key:"shoumei", n:"共用照明点検",  cat:"共用部", vac:false},
+  {key:"seisou",  n:"共用部清掃",    cat:"共用部", vac:false},
+  {key:"parking", n:"駐車場管理",    cat:"屋外",   vac:false},
+  {key:"cycle",   n:"駐輪場管理",    cat:"屋外",   vac:false},
+  {key:"shokusai",n:"植栽管理",      cat:"屋外",   vac:false},
+  {key:"oshirase",n:"お知らせ張り紙",cat:"掲示",   vac:false},
+  {key:"kuushitsu",n:"空室点検",     cat:"空室",   vac:true},
+  {key:"post",    n:"空室ポスト点検",cat:"空室",   vac:true},
+  {key:"kagi",    n:"空室鍵確認",    cat:"空室",   vac:true},
+  {key:"taikyo",  n:"退去後確認",    cat:"入退去", vac:true},
+  {key:"nyukyo",  n:"入居前確認",    cat:"入退去", vac:true},
+];
+const CATS = ["検針","共用部","屋外","掲示","空室","入退去"];
+const TASK_BY_KEY = Object.fromEntries(TASKS.map(t=>[t.key,t]));
+// 保存先: このブラウザの localStorage（サンプル用 / フロントエンドのみ）
+
+/* ---------- state ---------- */
+const today = new Date(2026,4,31); // 環境の現在日付
+function nowYM(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+let state={
+  view:{name:"dashboard"},
+  month: nowYM(),
+  filter:"all", search:"",
+  monthData:{},      // {pid:{key:{s:'done'|'',d,who,rooms,note}}}
+  config:{},         // {pid:{applicable:{key:bool}}}
+  staff:[], lastStaff:"",
+  expanded:new Set(),
+};
+
+/* ---------- storage (localStorage / フロントエンドのみ) ---------- */
+const NS="wavehouse_junkai_";
+async function sget(k){try{const v=localStorage.getItem(NS+k);return v?JSON.parse(v):null;}catch(e){return null;}}
+async function sset(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v));return true;}catch(e){console.error(e);toast("保存に失敗しました");return false;}}
+let saveTimer=null;
+function saveMonthDeb(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>sset("m:"+state.month,state.monthData),350);}
+function saveMonthNow(){clearTimeout(saveTimer);return sset("m:"+state.month,state.monthData);}
+
+async function loadAll(){
+  const cfg=await sget("cfg"); if(cfg) state.config=cfg;
+  const st=await sget("staff"); if(st&&Array.isArray(st)) state.staff=st;
+  const ls=await sget("lastStaff"); if(ls) state.lastStaff=ls;
+  await loadMonth();
+}
+async function loadMonth(){
+  const m=await sget("m:"+state.month);
+  state.monthData = m||{};
+}
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function applicable(pid){
+  const cfg=state.config[pid]&&state.config[pid].applicable;
+  return TASKS.filter(t=>!cfg||cfg[t.key]!==false);
+}
+function rec(pid,key){
+  state.monthData[pid]=state.monthData[pid]||{};
+  state.monthData[pid][key]=state.monthData[pid][key]||{s:"",d:"",who:"",rooms:"",note:""};
+  return state.monthData[pid][key];
+}
+function propStats(pid){
+  const ap=applicable(pid);
+  let done=0; ap.forEach(t=>{const r=state.monthData[pid]&&state.monthData[pid][t.key];if(r&&r.s==="done")done++;});
+  return {done,total:ap.length};
+}
+function monthLabel(ym){const[y,m]=ym.split("-");return y+"年"+Number(m)+"月";}
+function shiftMonth(delta){
+  let[y,m]=state.month.split("-").map(Number); m+=delta;
+  while(m<1){m+=12;y--;} while(m>12){m-=12;y++;}
+  state.month=y+"-"+String(m).padStart(2,"0");
+}
+function ringSVG(done,total,size,sw){
+  const r=(size-sw)/2,c=2*Math.PI*r,p=total?done/total:0;
+  const col= total&&done===total?"var(--done)":"var(--teal)";
+  return `<svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line-soft)" stroke-width="${sw}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg>`;
+}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1900);}
+
+/* ---------- render: dashboard ---------- */
+function renderDashboard(){
+  let totDone=0,totAll=0;
+  PROPERTIES.forEach(p=>{const s=propStats(p.id);totDone+=s.done;totAll+=s.total;});
+  const pctNum= totAll?Math.round(totDone/totAll*100):0;
+
+  // task-level progress
+  const taskProg=TASKS.map(t=>{
+    let done=0,app=0;
+    PROPERTIES.forEach(p=>{ if(applicable(p.id).some(x=>x.key===t.key)){app++; const r=state.monthData[p.id]&&state.monthData[p.id][t.key]; if(r&&r.s==="done")done++;} });
+    return {t,done,app};
+  });
+
+  // property list
+  let list=PROPERTIES.map(p=>({p,s:propStats(p.id)}));
+  if(state.search){const q=state.search.toLowerCase();list=list.filter(x=>x.p.n.toLowerCase().includes(q)||x.p.a.toLowerCase().includes(q));}
+  if(state.filter==="incomplete") list=list.filter(x=>x.s.done<x.s.total);
+  if(state.filter==="done") list=list.filter(x=>x.s.total>0&&x.s.done===x.s.total);
+
+  const cards=list.map(({p,s})=>{
+    const full=s.total>0&&s.done===s.total;
+    const col=full?"var(--done)":(s.done===0?"var(--pend)":"var(--teal)");
+    return `<div class="pcard" data-pid="${p.id}">
+      <span class="edge" style="background:${col}"></span>
+      <div class="pmini">${ringSVG(s.done,s.total,46,5)}<b style="color:${col}">${s.done}</b></div>
+      <div class="pinfo"><h4>${esc(p.n)}</h4><div class="meta">${esc(p.a)}　·　${p.u}戸</div></div>
+      <div class="pcount ${full?'full':''}"><b>${s.done}</b><span>/ ${s.total}</span></div>
+      <span class="chev">›</span>
+    </div>`;
+  }).join("")|| `<div class="empty">該当する物件がありません</div>`;
+
+  document.getElementById("app").innerHTML=`
+  <header>
+    <div class="htop">
+      <div class="logo">巡回管理<small>WAVE HOUSE · GENBA ROUNDS</small></div>
+      <div class="spacer"></div>
+      <button class="gear" id="btnSettings" title="設定">⚙</button>
+    </div>
+    <div class="monthbar">
+      <button id="mPrev">‹</button>
+      <div class="monthlbl">${monthLabel(state.month)}</div>
+      <button id="mNext">›</button>
+    </div>
+  </header>
+
+  <div class="overview">
+    <div class="ring">${ringSVG(totDone,totAll,74,7)}<div class="pct"><b>${pctNum}%</b><span>COMPLETE</span></div></div>
+    <div class="ovinfo">
+      <h2>${monthLabel(state.month)}の進捗</h2>
+      <p>全${PROPERTIES.length}物件 · ${totDone} / ${totAll} 業務 完了</p>
+      <div class="ovstat">
+        <span class="chip d">完了 ${PROPERTIES.filter(p=>{const s=propStats(p.id);return s.total>0&&s.done===s.total;}).length}件</span>
+        <span class="chip p">未完 ${PROPERTIES.filter(p=>{const s=propStats(p.id);return s.done<s.total;}).length}件</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="taskprog">
+    <h3>業務別の進捗</h3>
+    ${taskProg.map(x=>`<div class="tprow"><span class="nm">${esc(x.t.n)}</span><div class="tpbar"><i style="width:${x.app?Math.round(x.done/x.app*100):0}%"></i></div><span class="ct">${x.done}/${x.app}</span></div>`).join("")}
+  </div>
+
+  <div class="controls">
+    <div class="search"><input id="searchInp" placeholder="物件名・住所で検索" value="${esc(state.search)}"></div>
+  </div>
+  <div class="controls" style="padding-top:0">
+    <div class="seg">
+      <button data-f="all" class="${state.filter==='all'?'on':''}">すべて</button>
+      <button data-f="incomplete" class="${state.filter==='incomplete'?'on':''}">未完のみ</button>
+      <button data-f="done" class="${state.filter==='done'?'on':''}">完了</button>
+    </div>
+  </div>
+
+  <div class="plist">${cards}</div>`;
+
+  // events
+  document.getElementById("mPrev").onclick=async()=>{shiftMonth(-1);await loadMonth();render();};
+  document.getElementById("mNext").onclick=async()=>{shiftMonth(1);await loadMonth();render();};
+  document.getElementById("btnSettings").onclick=openSettings;
+  const si=document.getElementById("searchInp");
+  si.oninput=()=>{state.search=si.value; const pos=si.selectionStart; renderDashboard(); const ns=document.getElementById("searchInp"); ns.focus(); ns.setSelectionRange(pos,pos);};
+  document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{state.filter=b.dataset.f;renderDashboard();});
+  document.querySelectorAll(".pcard").forEach(c=>c.onclick=()=>{state.view={name:"property",id:c.dataset.pid};state.expanded.clear();window.scrollTo(0,0);render();});
+}
+
+/* ---------- render: property detail ---------- */
+function renderProperty(){
+  const p=PROPERTIES.find(x=>x.id===state.view.id);
+  const ap=applicable(p.id);
+  const s=propStats(p.id);
+
+  const groups=CATS.map(cat=>{
+    const ts=ap.filter(t=>t.cat===cat);
+    if(!ts.length) return "";
+    const cards=ts.map(t=>{
+      const r=rec(p.id,t.key);
+      const done=r.s==="done";
+      const ex=state.expanded.has(t.key);
+      const summary= done
+        ? `<span class="ts donec">済　${r.d||"—"}${r.who?" · "+esc(r.who):""}${r.rooms?" · 室:"+esc(r.rooms):""}</span>`
+        : `<span class="ts">未実施</span>`;
+      const staffOpts=`<option value="">担当を選択</option>`+state.staff.map(n=>`<option value="${esc(n)}"${r.who===n?" selected":""}>${esc(n)}</option>`).join("")+`<option value="__add">＋ 担当を追加</option>`;
+      return `<div class="tcard" data-key="${t.key}">
+        <div class="trow" data-act="toggle">
+          <div class="check ${done?'done':''}">${done?'✓':''}</div>
+          <div class="tmain"><div class="tn">${esc(t.n)}</div>${summary}</div>
+          <span class="expand" data-act="expand">詳細</span>
+        </div>
+        <div class="editor ${ex?'open':''}">
+          <div class="frow">
+            <div class="field"><label>実施日</label><input type="date" data-f="d" value="${esc(r.d)}"></div>
+            <div class="field"><label>担当</label><select data-f="who">${staffOpts}</select></div>
+          </div>
+          ${t.vac?`<div class="field"><label>対象室（空室・退去/入居）</label><input type="text" data-f="rooms" placeholder="例) 203, 305" value="${esc(r.rooms)}"></div>`:""}
+          <div class="field"><label>メモ</label><textarea data-f="note" placeholder="気付いた点・要対応事項など">${esc(r.note)}</textarea></div>
+        </div>
+      </div>`;
+    }).join("");
+    return `<div class="catgroup"><div class="catlbl">${cat}</div>${cards}</div>`;
+  }).join("");
+
+  document.getElementById("app").innerHTML=`
+  <div class="detail">
+    <button class="back" id="back">‹ 物件一覧へ戻る</button>
+    <div class="dhead">
+      <button class="dconfig" id="cfgBtn" title="対象業務の設定">⚙</button>
+      <h1>${esc(p.n)}</h1>
+      <div class="addr">${esc(p.a)}</div>
+      <div class="tags"><span>${monthLabel(state.month)}</span><span>${p.u}戸</span>${p.l?`<span>${esc(p.l)}</span>`:""}<span>${s.done}/${s.total} 完了</span></div>
+    </div>
+    ${s.done<s.total?`<button class="allbtn" id="allDone">この物件の残りをすべて「済」にする</button>`:""}
+    ${groups}
+  </div>`;
+
+  document.getElementById("back").onclick=()=>{saveMonthNow();state.view={name:"dashboard"};window.scrollTo(0,0);render();};
+  document.getElementById("cfgBtn").onclick=()=>openPropConfig(p);
+  const allBtn=document.getElementById("allDone");
+  if(allBtn) allBtn.onclick=async()=>{
+    ap.forEach(t=>{const r=rec(p.id,t.key);if(r.s!=="done"){r.s="done";if(!r.d)r.d=todayStr();if(!r.who&&state.lastStaff)r.who=state.lastStaff;}});
+    await saveMonthNow(); render(); toast("すべて済にしました");
+  };
+
+  document.querySelectorAll(".tcard").forEach(card=>{
+    const key=card.dataset.key;
+    card.querySelector('[data-act="toggle"]').onclick=(e)=>{
+      if(e.target.closest('[data-act="expand"]')) return;
+      const r=rec(p.id,key);
+      if(r.s==="done"){r.s="";}
+      else{r.s="done"; if(!r.d)r.d=todayStr(); if(!r.who&&state.lastStaff)r.who=state.lastStaff;}
+      saveMonthDeb(); renderProperty(); updateHeaderRing(p.id);
+    };
+    card.querySelector('[data-act="expand"]').onclick=(e)=>{
+      e.stopPropagation();
+      if(state.expanded.has(key))state.expanded.delete(key);else state.expanded.add(key);
+      renderProperty();
+    };
+    card.querySelectorAll("[data-f]").forEach(inp=>{
+      const f=inp.dataset.f;
+      const handler=async()=>{
+        const r=rec(p.id,key);
+        if(f==="who"&&inp.value==="__add"){ const name=await promptStaff(); inp.value=name||""; if(name){r.who=name;} }
+        else { r[f]=inp.value; }
+        if(f==="who"&&r.who){state.lastStaff=r.who;sset("lastStaff",r.who);}
+        saveMonthDeb();
+        if(f==="d"||f==="who"||f==="rooms"){ /* reflect in summary */ const sumEl=card.querySelector(".ts"); if(sumEl&&r.s==="done"){sumEl.innerHTML="済　"+(r.d||"—")+(r.who?" · "+esc(r.who):"")+(r.rooms?" · 室:"+esc(r.rooms):"");} }
+      };
+      inp.addEventListener("change",handler);
+      if(inp.tagName==="TEXTAREA"||inp.type==="text") inp.addEventListener("input",()=>{rec(p.id,key)[inp.dataset.f]=inp.value;saveMonthDeb();});
+    });
+  });
+}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function updateHeaderRing(){/* header re-render handled by renderProperty */}
+
+/* ---------- property config modal ---------- */
+function openPropConfig(p){
+  const cfg=state.config[p.id]&&state.config[p.id].applicable||{};
+  const rows=TASKS.map(t=>`<div class="cfgrow"><span class="cn">${esc(t.n)}<span style="color:var(--na);font-size:11px;font-family:var(--mono)"> · ${t.cat}</span></span>
+    <label class="switch"><input type="checkbox" data-k="${t.key}" ${cfg[t.key]!==false?"checked":""}><span class="slider"></span></label></div>`).join("");
+  showModal(`
+    <h3>対象業務の設定</h3>
+    <div class="sub">${esc(p.n)}　— 実施しない業務はオフに</div>
+    ${rows}
+    <div class="btnrow"><button class="btn primary" id="cfgSave">保存</button><button class="btn ghost" id="cfgCancel">閉じる</button></div>
+  `);
+  document.getElementById("cfgCancel").onclick=closeModal;
+  document.getElementById("cfgSave").onclick=async()=>{
+    const ap={}; document.querySelectorAll('.sheet input[data-k]').forEach(c=>{ap[c.dataset.k]=c.checked;});
+    state.config[p.id]={applicable:ap};
+    await sset("cfg",state.config);
+    closeModal(); render(); toast("対象業務を保存しました");
+  };
+}
+
+/* ---------- settings modal ---------- */
+function openSettings(){
+  showModal(`
+    <h3>設定</h3>
+    <div class="sub">担当者 · データ出力 · 共有について</div>
+
+    <div class="setsec">
+      <h4>担当者</h4>
+      <div class="addstaff"><input id="staffInp" placeholder="名前を入力（社員・バイト）"><button id="staffAdd">追加</button></div>
+      <div class="stafflist" id="staffList"></div>
+    </div>
+
+    <div class="setsec">
+      <h4>データ出力</h4>
+      <div class="btnrow" style="margin-top:0">
+        <button class="btn primary" id="exportBtn">${monthLabel(state.month)}をCSV出力</button>
+      </div>
+    </div>
+
+    <div class="setsec">
+      <h4>このシステムについて</h4>
+      <div class="note">これは<b>フロントエンドのみのサンプル</b>です。記録は<b>お使いのブラウザ内（localStorage）に保存</b>され、他の人や他の端末とは共有されません（同じブラウザなら翌月も残ります）。複数人・複数端末で共有するには、サーバー／DB（FileMaker連携など）への接続が必要です。<b>入居者の個人情報は入力しないでください。</b></div>
+    </div>
+
+    <div class="btnrow"><button class="btn ghost" id="setClose">閉じる</button></div>
+  `);
+  renderStaffList();
+  document.getElementById("setClose").onclick=closeModal;
+  const inp=document.getElementById("staffInp");
+  const add=async()=>{const v=inp.value.trim();if(!v)return;if(!state.staff.includes(v))state.staff.push(v);await sset("staff",state.staff);inp.value="";renderStaffList();};
+  document.getElementById("staffAdd").onclick=add;
+  inp.onkeydown=(e)=>{if(e.key==="Enter")add();};
+  document.getElementById("exportBtn").onclick=exportCSV;
+}
+function renderStaffList(){
+  const el=document.getElementById("staffList");if(!el)return;
+  el.innerHTML=state.staff.length?state.staff.map(n=>`<span class="stafftag">${esc(n)}<button data-n="${esc(n)}">×</button></span>`).join(""):`<span style="font-size:12px;color:var(--na)">未登録</span>`;
+  el.querySelectorAll("button").forEach(b=>b.onclick=async()=>{state.staff=state.staff.filter(x=>x!==b.dataset.n);await sset("staff",state.staff);renderStaffList();});
+}
+function promptStaff(){
+  return new Promise(res=>{
+    const v=window.prompt("担当者名を入力");
+    if(v&&v.trim()){const name=v.trim();if(!state.staff.includes(name)){state.staff.push(name);sset("staff",state.staff);}res(name);}
+    else res("");
+  });
+}
+
+/* ---------- CSV ---------- */
+function exportCSV(){
+  const head=["物件名","住所","戸数","業務","区分","状態","実施日","担当","対象室","メモ"];
+  const rows=[head];
+  PROPERTIES.forEach(p=>{
+    applicable(p.id).forEach(t=>{
+      const r=(state.monthData[p.id]&&state.monthData[p.id][t.key])||{};
+      rows.push([p.n,p.a,p.u,t.n,t.cat,r.s==="done"?"済":"未",r.d||"",r.who||"",r.rooms||"",(r.note||"").replace(/\n/g," ")]);
+    });
+  });
+  const csv="\uFEFF"+rows.map(r=>r.map(c=>{const s=String(c==null?"":c);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(",")).join("\r\n");
+  showModal(`
+    <h3>CSV出力 — ${monthLabel(state.month)}</h3>
+    <div class="sub">下のテキストをコピーして Excel / スプレッドシートに貼り付け</div>
+    <textarea class="csvarea" id="csvOut" readonly>${esc(csv)}</textarea>
+    <div class="btnrow"><button class="btn primary" id="copyCsv">コピー</button><button class="btn ghost" id="dlCsv">ダウンロード</button><button class="btn ghost" id="csvClose">閉じる</button></div>
+  `);
+  const ta=document.getElementById("csvOut");
+  document.getElementById("copyCsv").onclick=()=>{ta.select();try{document.execCommand("copy");toast("コピーしました");}catch(e){if(navigator.clipboard)navigator.clipboard.writeText(csv).then(()=>toast("コピーしました"));}};
+  document.getElementById("dlCsv").onclick=()=>{try{const b=new Blob([csv],{type:"text/csv"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="巡回記録_"+state.month+".csv";a.click();URL.revokeObjectURL(u);}catch(e){toast("この環境ではコピーをご利用ください");}};
+  document.getElementById("csvClose").onclick=closeModal;
+}
+
+/* ---------- modal infra ---------- */
+function showModal(html){document.getElementById("modalRoot").innerHTML=`<div class="modal" id="mOverlay"><div class="sheet"><div class="grab"></div>${html}</div></div>`;document.getElementById("mOverlay").onclick=(e)=>{if(e.target.id==="mOverlay")closeModal();};}
+function closeModal(){document.getElementById("modalRoot").innerHTML="";}
+
+/* ---------- router ---------- */
+function render(){ if(state.view.name==="property")renderProperty(); else renderDashboard(); }
+
+/* ---------- init ---------- */
+(async function(){ await loadAll(); render(); })();
+</script>
+</body>
+</html>
