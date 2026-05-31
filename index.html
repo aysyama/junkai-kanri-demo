@@ -89,7 +89,7 @@
   .search{flex:1;position:relative}
   .search input{width:100%;padding:10px 12px 10px 34px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-family:var(--body);font-size:14px;color:var(--ink)}
   .search input:focus{outline:none;border-color:var(--teal)}
-  .search::before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-soft);font-size:17px}
+  .search::before{content:"?";position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-soft);font-size:17px}
   .seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--card)}
   .seg button{border:none;background:none;padding:10px 13px;font-family:var(--body);font-size:12.5px;cursor:pointer;color:var(--ink-soft);white-space:nowrap}
   .seg button.on{background:var(--teal);color:#fff}
@@ -198,49 +198,24 @@
 
 /* ---------- master data ---------- */
 const PROPERTIES = [
-  {n:"ＷＥＬＬ’Ｓ２１",a:"岡山市南区新福１丁目19-20",l:"",u:4},
-  {n:"アークヒルズ西古松",a:"岡山市北区西古松１丁目２７番８号",l:"店舗・1K",u:17},
-  {n:"アークヒルズ大元",a:"岡山市北区西古松２丁目１２番１７号",l:"1K",u:16},
-  {n:"石関町一棟ビル",a:"岡山市北区石関町1-10",l:"店舗",u:4},
-  {n:"ウェストコートさぎや",a:"岡山市北区西古松2-11-5、6",l:"2LDK・3LDK",u:2},
-  {n:"ウェーブレジデンス島田本町",a:"岡山市北区島田本町1丁目4-35-2",l:"1K",u:12},
-  {n:"ウェーブレジデンス中仙道A棟",a:"岡山市北区中仙道2丁目19-12",l:"1K",u:12},
-  {n:"ウェーブレジデンス中仙道B棟",a:"岡山市北区中仙道2丁目19-13",l:"1K",u:12},
-  {n:"ウェーブレジデンス今村公園（旧ミラドール今）",a:"岡山市北区今村652-105",l:"1K",u:24},
-  {n:"ウェーブレジデンス西川原",a:"岡山市中区西川原1丁目17番16号",l:"1K",u:12},
-  {n:"エクセルハイム西古松西町",a:"岡山市北区西古松西町3-20",l:"1K",u:8},
-  {n:"オフビル",a:"岡山市北区平和町4-9",l:"2LDK",u:7},
-  {n:"グランヴェール天神",a:"岡山県岡山市北区天神町5-9",l:"1R・2LDK・3LDK",u:19},
-  {n:"グランディオーズ",a:"岡山市北区田中158-116",l:"2SDK",u:1},
-  {n:"コーポレイバン",a:"岡山市北区下中野334-107",l:"1K",u:12},
-  {n:"コーポレイバンⅡ",a:"岡山市北区下中野334-106",l:"1K",u:6},
-  {n:"サニーレジデンス",a:"岡山市北区伊福町3丁目24-26",l:"2LDK",u:3},
-  {n:"シエロ",a:"岡山市北区岡南町2丁目5-5",l:"1LDK",u:4},
-  {n:"ジョイフル辰巳",a:"岡山市北区田中103-101",l:"2DK",u:8},
-  {n:"シャインブライト桑田",a:"岡山市北区桑田町3-21",l:"店舗・1LDK・2DK",u:12},
-  {n:"シャインブライト寿Ⅰ",a:"岡山市北区寿町8-20",l:"1K・2LDK",u:17},
-  {n:"シャインブライト寿Ⅱ",a:"岡山市北区寿町8-21",l:"1K",u:18},
-  {n:"セイントヴィラ医大南",a:"岡山市北区奥田本町11-6",l:"1R",u:42},
-  {n:"ソフィア今",a:"岡山市北区今6丁目6-17",l:"1K・2LDK",u:10},
-  {n:"ニューマリッチかわぐちＡ",a:"岡山市北区辰巳44-104",l:"1LDK・3DK",u:12},
-  {n:"ニューマリッチかわぐちＢ",a:"岡山市北区辰巳44-104",l:"1SR・1LDK・2LDK・3DK",u:12},
-  {n:"パルフィオーレＦ",a:"岡山市南区当新田350-1",l:"2DK・2LDK",u:10},
-  {n:"パルフィオーレＶ",a:"岡山市南区当新田350-23",l:"1K",u:18},
-  {n:"ぴあ下中野",a:"岡山市南区下中野40-7",l:"1LDK",u:3},
-  {n:"メゾンド岡文館",a:"岡山市北区弓之町15-1",l:"1LDK・2LDK・3LDK",u:24},
-  {n:"平井ビル",a:"岡山市北区伊福町4丁目1-1",l:"店舗・1K",u:9},
-  {n:"ブランブルー大元",a:"岡山市北区西古松2丁目11-7",l:"3LDK",u:2},
-  {n:"ベルメゾン西市Ａ",a:"岡山県岡山市南区西市646-7",l:"3DK",u:6},
-  {n:"ベルメゾン西市Ｂ",a:"岡山県岡山市南区西市646-7",l:"3DK",u:6},
-  {n:"ウェーブレジデンス今村公園",a:"岡山市北区今村652-105",l:"1K",u:24},
-  {n:"レインボーハイツ今Ａ",a:"岡山市北区今5丁目6-40-2",l:"1LDK",u:8},
-  {n:"レインボーハイツ今Ｂ",a:"岡山市北区今5丁目6-40",l:"1LDK",u:4},
-  {n:"レジデンス岡町",a:"岡山市北区岡町4-8",l:"1DK",u:9},
-  {n:"フィネス平田公園",a:"岡山市北区平田155番地113",l:"1LDK",u:9},
-  {n:"レディースキャステル",a:"岡山市中区浜一丁目15-16",l:"1K",u:17},
-  {n:"西古松戸建てA",a:"岡山市北区西古松2-11-8",l:"3LDK",u:1},
-  {n:"西古松戸建てB",a:"岡山市北区西古松2-11-14",l:"3LDK",u:1},
-  {n:"ReBaseTOIYACHO",a:"岡山市北区問屋町7-102",l:"店舗・2LDK",u:8},
+  {n:"サンプルレジデンス中央",a:"みらい市中央区さくら町1-2-3",l:"1K",u:12},
+  {n:"グリーンコート東",a:"みらい市東区みどり町2-4-1",l:"1K",u:16},
+  {n:"パークサイド西公園",a:"みらい市西区公園通り3-5",l:"1LDK",u:9},
+  {n:"サンライズ駅前",a:"みらい市中央区駅前1-1-1",l:"店舗・1K",u:17},
+  {n:"メゾン・ド・ひかり",a:"みらい市南区ひかり町4-6-2",l:"1R",u:24},
+  {n:"リバーサイド緑",a:"みらい市北区緑が丘5-3",l:"1K",u:12},
+  {n:"ヴィラ桜坂",a:"みらい市東区桜坂2-2-2",l:"2LDK",u:4},
+  {n:"コーポすずらん",a:"みらい市南区鈴蘭台3-1",l:"2DK",u:8},
+  {n:"プラザ本町",a:"みらい市中央区本町6-7",l:"店舗・1LDK・2DK",u:12},
+  {n:"アーバンハイツ北",a:"みらい市北区あさひ町1-4-5",l:"1K",u:18},
+  {n:"グランデ学園前",a:"みらい市南区学園町8-2",l:"1R",u:42},
+  {n:"ベルメゾン西",a:"みらい市西区西町6-4",l:"3DK",u:6},
+  {n:"サンハイム今町",a:"みらい市北区今町5-6",l:"1LDK",u:8},
+  {n:"レジデンス花畑",a:"みらい市東区花畑4-8",l:"1DK",u:9},
+  {n:"フィネス平和公園",a:"みらい市西区平和町155-1",l:"1LDK",u:9},
+  {n:"ガーデンテラス問屋",a:"みらい市中央区問屋町7-1",l:"店舗・2LDK",u:8},
+  {n:"さくら戸建てA",a:"みらい市西区さくら台2-11-8",l:"3LDK",u:1},
+  {n:"さくら戸建てB",a:"みらい市西区さくら台2-11-9",l:"3LDK",u:1},
 ].map((p,i)=>({id:"p"+(i+1),...p}));
 
 const TASKS = [
@@ -347,23 +322,23 @@ function renderDashboard(){
     return `<div class="pcard" data-pid="${p.id}">
       <span class="edge" style="background:${col}"></span>
       <div class="pmini">${ringSVG(s.done,s.total,46,5)}<b style="color:${col}">${s.done}</b></div>
-      <div class="pinfo"><h4>${esc(p.n)}</h4><div class="meta">${esc(p.a)}　·　${p.u}戸</div></div>
+      <div class="pinfo"><h4>${esc(p.n)}</h4><div class="meta">${esc(p.a)}　・　${p.u}戸</div></div>
       <div class="pcount ${full?'full':''}"><b>${s.done}</b><span>/ ${s.total}</span></div>
-      <span class="chev">›</span>
+      <span class="chev">?</span>
     </div>`;
   }).join("")|| `<div class="empty">該当する物件がありません</div>`;
 
   document.getElementById("app").innerHTML=`
   <header>
     <div class="htop">
-      <div class="logo">巡回管理<small>WAVE HOUSE · GENBA ROUNDS</small></div>
+      <div class="logo">巡回管理<small>WAVE HOUSE ・ GENBA ROUNDS</small></div>
       <div class="spacer"></div>
-      <button class="gear" id="btnSettings" title="設定">⚙</button>
+      <button class="gear" id="btnSettings" title="設定">?</button>
     </div>
     <div class="monthbar">
-      <button id="mPrev">‹</button>
+      <button id="mPrev">?</button>
       <div class="monthlbl">${monthLabel(state.month)}</div>
-      <button id="mNext">›</button>
+      <button id="mNext">?</button>
     </div>
   </header>
 
@@ -371,7 +346,7 @@ function renderDashboard(){
     <div class="ring">${ringSVG(totDone,totAll,74,7)}<div class="pct"><b>${pctNum}%</b><span>COMPLETE</span></div></div>
     <div class="ovinfo">
       <h2>${monthLabel(state.month)}の進捗</h2>
-      <p>全${PROPERTIES.length}物件 · ${totDone} / ${totAll} 業務 完了</p>
+      <p>全${PROPERTIES.length}物件 ・ ${totDone} / ${totAll} 業務 完了</p>
       <div class="ovstat">
         <span class="chip d">完了 ${PROPERTIES.filter(p=>{const s=propStats(p.id);return s.total>0&&s.done===s.total;}).length}件</span>
         <span class="chip p">未完 ${PROPERTIES.filter(p=>{const s=propStats(p.id);return s.done<s.total;}).length}件</span>
@@ -421,12 +396,12 @@ function renderProperty(){
       const done=r.s==="done";
       const ex=state.expanded.has(t.key);
       const summary= done
-        ? `<span class="ts donec">済　${r.d||"—"}${r.who?" · "+esc(r.who):""}${r.rooms?" · 室:"+esc(r.rooms):""}</span>`
+        ? `<span class="ts donec">済　${r.d||"?"}${r.who?" ・ "+esc(r.who):""}${r.rooms?" ・ 室:"+esc(r.rooms):""}</span>`
         : `<span class="ts">未実施</span>`;
       const staffOpts=`<option value="">担当を選択</option>`+state.staff.map(n=>`<option value="${esc(n)}"${r.who===n?" selected":""}>${esc(n)}</option>`).join("")+`<option value="__add">＋ 担当を追加</option>`;
       return `<div class="tcard" data-key="${t.key}">
         <div class="trow" data-act="toggle">
-          <div class="check ${done?'done':''}">${done?'✓':''}</div>
+          <div class="check ${done?'done':''}">${done?'?':''}</div>
           <div class="tmain"><div class="tn">${esc(t.n)}</div>${summary}</div>
           <span class="expand" data-act="expand">詳細</span>
         </div>
@@ -445,9 +420,9 @@ function renderProperty(){
 
   document.getElementById("app").innerHTML=`
   <div class="detail">
-    <button class="back" id="back">‹ 物件一覧へ戻る</button>
+    <button class="back" id="back">? 物件一覧へ戻る</button>
     <div class="dhead">
-      <button class="dconfig" id="cfgBtn" title="対象業務の設定">⚙</button>
+      <button class="dconfig" id="cfgBtn" title="対象業務の設定">?</button>
       <h1>${esc(p.n)}</h1>
       <div class="addr">${esc(p.a)}</div>
       <div class="tags"><span>${monthLabel(state.month)}</span><span>${p.u}戸</span>${p.l?`<span>${esc(p.l)}</span>`:""}<span>${s.done}/${s.total} 完了</span></div>
@@ -486,7 +461,7 @@ function renderProperty(){
         else { r[f]=inp.value; }
         if(f==="who"&&r.who){state.lastStaff=r.who;sset("lastStaff",r.who);}
         saveMonthDeb();
-        if(f==="d"||f==="who"||f==="rooms"){ /* reflect in summary */ const sumEl=card.querySelector(".ts"); if(sumEl&&r.s==="done"){sumEl.innerHTML="済　"+(r.d||"—")+(r.who?" · "+esc(r.who):"")+(r.rooms?" · 室:"+esc(r.rooms):"");} }
+        if(f==="d"||f==="who"||f==="rooms"){ /* reflect in summary */ const sumEl=card.querySelector(".ts"); if(sumEl&&r.s==="done"){sumEl.innerHTML="済　"+(r.d||"?")+(r.who?" ・ "+esc(r.who):"")+(r.rooms?" ・ 室:"+esc(r.rooms):"");} }
       };
       inp.addEventListener("change",handler);
       if(inp.tagName==="TEXTAREA"||inp.type==="text") inp.addEventListener("input",()=>{rec(p.id,key)[inp.dataset.f]=inp.value;saveMonthDeb();});
@@ -499,11 +474,11 @@ function updateHeaderRing(){/* header re-render handled by renderProperty */}
 /* ---------- property config modal ---------- */
 function openPropConfig(p){
   const cfg=state.config[p.id]&&state.config[p.id].applicable||{};
-  const rows=TASKS.map(t=>`<div class="cfgrow"><span class="cn">${esc(t.n)}<span style="color:var(--na);font-size:11px;font-family:var(--mono)"> · ${t.cat}</span></span>
+  const rows=TASKS.map(t=>`<div class="cfgrow"><span class="cn">${esc(t.n)}<span style="color:var(--na);font-size:11px;font-family:var(--mono)"> ・ ${t.cat}</span></span>
     <label class="switch"><input type="checkbox" data-k="${t.key}" ${cfg[t.key]!==false?"checked":""}><span class="slider"></span></label></div>`).join("");
   showModal(`
     <h3>対象業務の設定</h3>
-    <div class="sub">${esc(p.n)}　— 実施しない業務はオフに</div>
+    <div class="sub">${esc(p.n)}　? 実施しない業務はオフに</div>
     ${rows}
     <div class="btnrow"><button class="btn primary" id="cfgSave">保存</button><button class="btn ghost" id="cfgCancel">閉じる</button></div>
   `);
@@ -520,7 +495,7 @@ function openPropConfig(p){
 function openSettings(){
   showModal(`
     <h3>設定</h3>
-    <div class="sub">担当者 · データ出力 · 共有について</div>
+    <div class="sub">担当者 ・ データ出力 ・ 共有について</div>
 
     <div class="setsec">
       <h4>担当者</h4>
@@ -575,7 +550,7 @@ function exportCSV(){
   });
   const csv="\uFEFF"+rows.map(r=>r.map(c=>{const s=String(c==null?"":c);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(",")).join("\r\n");
   showModal(`
-    <h3>CSV出力 — ${monthLabel(state.month)}</h3>
+    <h3>CSV出力 ? ${monthLabel(state.month)}</h3>
     <div class="sub">下のテキストをコピーして Excel / スプレッドシートに貼り付け</div>
     <textarea class="csvarea" id="csvOut" readonly>${esc(csv)}</textarea>
     <div class="btnrow"><button class="btn primary" id="copyCsv">コピー</button><button class="btn ghost" id="dlCsv">ダウンロード</button><button class="btn ghost" id="csvClose">閉じる</button></div>
